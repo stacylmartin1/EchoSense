@@ -35,8 +35,8 @@ android {
     applicationId = "com.terranettechnologies.echosense"
     minSdk = 31
     targetSdk = 36
-    versionCode = 20
-    versionName = "1.1.1"
+    versionCode = 21
+    versionName = "1.1.2"
     ndk {
       abiFilters.add("arm64-v8a")
     }
@@ -47,7 +47,7 @@ android {
 
   buildTypes {
     release {
-      isMinifyEnabled = false
+      isMinifyEnabled = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       signingConfig = signingConfigs.getByName("debug")
     }

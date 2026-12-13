@@ -27,6 +27,8 @@ import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
+import androidx.camera.core.resolutionselector.ResolutionSelector
+import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.Canvas
@@ -99,7 +101,7 @@ fun NavigationAssistanceScreen(
     val cameraProviderFuture = remember { ProcessCameraProvider.getInstance(context) }
     val imageCapture = remember {
         ImageCapture.Builder()
-            .setTargetResolution(android.util.Size(768, 768))
+            .setResolutionSelector(captureResolutionSelector())
             .build()
     }
     var depthCameraView by remember { mutableStateOf<ARCoreDepthCameraView?>(null) }
@@ -519,3 +521,17 @@ fun NavigationAssistanceScreen(
 }
 
 private const val TAG = "NavAssistScreen"
+
+/**
+ * Replaces the deprecated `setTargetResolution(Size(768, 768))`: prefer the closest supported
+ * size at or above 768x768, falling back to the closest smaller size.
+ */
+private fun captureResolutionSelector(): ResolutionSelector =
+    ResolutionSelector.Builder()
+        .setResolutionStrategy(
+            ResolutionStrategy(
+                android.util.Size(768, 768),
+                ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER,
+            )
+        )
+        .build()
