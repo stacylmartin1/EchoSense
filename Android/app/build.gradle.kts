@@ -15,6 +15,8 @@
  * limitations under the License.
  */
 
+import java.util.Properties
+
 plugins {
   alias(libs.plugins.android.application)
   // Note: set apply to true to enable google-services (requires google-services.json).
@@ -35,8 +37,8 @@ android {
     applicationId = "com.terranettechnologies.echosense"
     minSdk = 31
     targetSdk = 36
-    versionCode = 20
-    versionName = "1.1.1"
+    versionCode = 21
+    versionName = "1.1.2"
     ndk {
       abiFilters.add("arm64-v8a")
     }
@@ -45,11 +47,43 @@ android {
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 
+  // Release builds are signed with the Play upload key when Android/signing.properties
+  // exists and is filled in (see signing.properties.example). That file is gitignored, so
+  // passwords never reach the repo. Without it, release builds fall back to the debug key:
+  // they still install for local testing, but Play rejects them.
+  val signingProps =
+    Properties().apply {
+      val file = rootProject.file("signing.properties")
+      if (file.isFile) file.inputStream().use { load(it) }
+    }
+  val signingKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+  val missingSigningKeys = signingKeys.filter { signingProps.getProperty(it).isNullOrBlank() }
+
+  signingConfigs {
+    if (missingSigningKeys.isEmpty()) {
+      create("release") {
+        storeFile = file(signingProps.getProperty("storeFile").replaceFirst("~", System.getProperty("user.home")))
+        storePassword = signingProps.getProperty("storePassword")
+        keyAlias = signingProps.getProperty("keyAlias")
+        keyPassword = signingProps.getProperty("keyPassword")
+      }
+    }
+  }
+
   buildTypes {
     release {
-      isMinifyEnabled = false
+      isMinifyEnabled = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-      signingConfig = signingConfigs.getByName("debug")
+      signingConfig =
+        if (missingSigningKeys.isEmpty()) {
+          signingConfigs.getByName("release")
+        } else {
+          logger.warn(
+            "WARNING: signing.properties is missing or incomplete (${missingSigningKeys.joinToString()}). " +
+              "Release builds will be signed with the DEBUG key and Google Play will reject them."
+          )
+          signingConfigs.getByName("debug")
+        }
     }
   }
   compileOptions {
