@@ -1,0 +1,13 @@
+# Release signing for Google Play.
+#
+# Copy this file to signing.properties (in this same Android/ folder) and fill in the
+# passwords. signing.properties is gitignored, so it never gets committed.
+# Without it, release builds are signed with the debug key and Play rejects them.
+#
+# EchoSense.jks is a PKCS12 keystore, so the key password is normally the same as
+# the store password.
+
+storeFile=~/keystore/EchoSense/EchoSense.jks
+storePassword=
+keyAlias=key0
+keyPassword=
